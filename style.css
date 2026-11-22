@@ -1902,3 +1902,28 @@ body {
   text-underline-offset: 2px;
 }
 .kk-credit-link:hover { color: var(--accent-deep); }
+
+/* 法律说明链接：署名框紧上方一行小字，和框之间留半行 */
+.kk-legal-line {
+  margin: 12px 16px 6px;
+  font-size: 11px;
+  line-height: 1.6;
+  text-align: left;
+  color: var(--text-soft);
+}
+.kk-legal-line + .kk-credit { margin-top: 0; }
+.kk-legal-link {
+  position: relative;
+  display: inline-block;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.kk-legal-link::after {
+  content: '';
+  position: absolute;
+  top: -16px;
+  right: -8px;
+  bottom: -16px;
+  left: -8px;
+}
