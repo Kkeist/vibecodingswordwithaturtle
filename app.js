@@ -1588,9 +1588,24 @@ function bindGlobalEvents() {
 
   // 阻止双击放大（移动端）
   let lastTouchEnd = 0;
+  var kkRetap = window.kkRetap || (window.kkRetap = (function () {
+    var x = 0, y = 0, t0 = 0, multi = false;
+    document.addEventListener('touchstart', function (e) {
+      multi = e.touches.length > 1;
+      if (multi) return;
+      t0 = Date.now(); x = e.touches[0].clientX; y = e.touches[0].clientY;
+    }, { passive: true, capture: true });
+    /* 拦放大时第二下的点击也被取消了：没拖动、没长按的单指点按补发一次 */
+    return function (e) {
+      var t = e.changedTouches && e.changedTouches[0], el = e.target;
+      if (!t || multi || e.touches.length || Date.now() - t0 > 500 || Math.abs(t.clientX - x) > 10 || Math.abs(t.clientY - y) > 10) return;
+      if (!el.dispatchEvent || (el.closest && el.closest('button:disabled'))) return;
+      el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window, clientX: t.clientX, clientY: t.clientY }));
+    };
+  })());
   document.addEventListener('touchend', function (e) {
     const now = Date.now();
-    if (now - lastTouchEnd <= 300) e.preventDefault();
+    if (now - lastTouchEnd <= 300) (e.preventDefault(), kkRetap(e));
     lastTouchEnd = now;
   }, { passive: false });
 }
